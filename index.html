@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guia Completo — Recomposição Corporal</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800;900&display=swap');
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#0f1117;--surface:#181c27;--card:#1e2333;--border:#2a3048;
+    --text:#e8eaf2;--muted:#7a82a0;--bright:#fff;
+    --p1:#3ecf8e;--p2:#4f8ef7;--p3:#f7a34f;--p4:#c86dd7;
+    --red:#f7647a;--gold:#f7c94f;
+  }
+  body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:13px;line-height:1.6;padding-bottom:60px}
+
+  /* NAV */
+  .top-nav{position:sticky;top:0;z-index:100;background:rgba(15,17,23,.96);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);display:flex;overflow-x:auto;scrollbar-width:none}
+  .top-nav::-webkit-scrollbar{display:none}
+  .nav-tab{flex-shrink:0;padding:14px 18px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap}
+  .nav-tab.active{color:#fff;border-bottom-color:var(--p2)}
+  .nav-tab:hover{color:#fff}
+
+  /* SECTIONS */
+  .section{display:none;max-width:900px;margin:0 auto;padding:24px 16px}
+  .section.active{display:block}
+
+  /* HERO CARD */
+  .hero-card{background:linear-gradient(135deg,#1a1f30,#0f1117);border:1px solid var(--border);border-radius:16px;padding:28px;margin-bottom:24px;position:relative;overflow:hidden}
+  .hero-card::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 80% at 100% 0%,rgba(79,142,247,.08),transparent);pointer-events:none}
+  .hero-eyebrow{font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .hero-title{font-family:'Barlow Condensed',sans-serif;font-size:clamp(28px,5vw,42px);font-weight:900;line-height:1.05;color:#fff}
+  .hero-title span{color:var(--p2)}
+  .hero-sub{margin-top:10px;color:var(--muted);font-size:12px}
+  .stat-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+  .stat-pill{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:8px 14px;text-align:center}
+  .stat-pill .sv{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;line-height:1}
+  .stat-pill .sl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:2px}
+
+  /* SECTION TITLE */
+  .sec-title{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:28px 0 14px;display:flex;align-items:center;gap:10px}
+  .sec-title::after{content:'';flex:1;height:1px;background:var(--border)}
+
+  /* PHASE TABS */
+  .phase-tabs{display:flex;gap:6px;margin-bottom:16px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+  .phase-tabs::-webkit-scrollbar{display:none}
+  .ptab{flex-shrink:0;padding:7px 14px;border-radius:7px;font-size:11px;font-weight:600;cursor:pointer;border:1.5px solid transparent;background:var(--card);color:var(--muted);transition:all .18s;white-space:nowrap}
+
+  /* PHASE CONTENT */
+  .pcontent{display:none}
+  .pcontent.active{display:block}
+
+  /* PHASE HEADER */
+  .phase-hdr{border-radius:12px 12px 0 0;border:1px solid var(--border);border-bottom:none;padding:16px 18px;display:flex;align-items:center;gap:12px}
+  .pbadge{font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;padding:3px 9px;border-radius:3px;flex-shrink:0}
+  .phase-hdr h3{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;color:#fff;line-height:1}
+  .phase-hdr p{font-size:11px;color:var(--muted);margin-top:2px}
+
+  /* MACRO ROW */
+  .macro-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-top:none;border-bottom:none}
+  .mc{background:var(--card);padding:12px 8px;text-align:center}
+  .mc .mv{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;line-height:1}
+  .mc .ml{font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:2px}
+
+  /* MEALS */
+  .meals{border:1px solid var(--border);border-top:none;border-radius:0 0 12px 12px;overflow:hidden}
+  .meal{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:12px}
+  .meal:last-child{border-bottom:none}
+  .meal-name{font-weight:700;font-size:13px;color:#fff}
+  .meal-time{font-size:10px;color:var(--muted);margin-bottom:8px}
+  .food-list{list-style:none;display:flex;flex-direction:column;gap:3px}
+  .food-item{font-size:12px;display:flex;gap:6px;align-items:baseline}
+  .food-item::before{content:'·';color:var(--muted)}
+  .fqty{color:var(--muted);min-width:50px;font-size:11px}
+  .meal-kcal{text-align:right;flex-shrink:0}
+  .meal-kcal .kn{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;color:#fff;line-height:1}
+  .meal-kcal .ku{font-size:9px;color:var(--muted);text-transform:uppercase}
+  .mmacros{display:flex;gap:4px;margin-top:4px;justify-content:flex-end;flex-wrap:wrap}
+  .mm{font-size:9px;font-weight:700;padding:2px 5px;border-radius:3px}
+  .mp{background:rgba(62,207,142,.15);color:var(--p1)}
+  .mc2{background:rgba(79,142,247,.15);color:var(--p2)}
+  .mf{background:rgba(247,163,79,.15);color:var(--p3)}
+
+  /* REFEED NOTE */
+  .refeed-note{border-radius:8px;padding:12px 14px;font-size:12px;display:flex;gap:8px;margin-bottom:12px;border:1px solid}
+  .rn-amber{background:rgba(247,163,79,.07);border-color:rgba(247,163,79,.25);color:var(--p3)}
+  .rn-blue{background:rgba(79,142,247,.07);border-color:rgba(79,142,247,.25);color:var(--p2)}
+
+  /* SUPP TABLE */
+  .supp-block{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:16px}
+  .supp-header{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+  .supp-header h4{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:800;color:#fff}
+  .supp-header span{font-size:11px;color:var(--muted)}
+  .supp-row{display:grid;grid-template-columns:1fr auto auto;gap:12px;padding:10px 16px;border-bottom:1px solid var(--border);align-items:center;font-size:12px}
+  .supp-row:last-child{border-bottom:none}
+  .supp-name{font-weight:600;color:var(--text)}
+  .supp-dose{color:var(--p1);font-weight:700;font-size:11px;text-align:right;white-space:nowrap}
+  .supp-why{color:var(--muted);font-size:11px;grid-column:1/-1;margin-top:-4px;padding-bottom:2px}
+
+  /* PEPTIDE CARD */
+  .pep-card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:12px}
+  .pep-header{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:flex-start}
+  .pep-name{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:800;color:#fff}
+  .pep-badge{font-size:10px;font-weight:700;padding:3px 9px;border-radius:4px;white-space:nowrap}
+  .pep-body{padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+  .pep-row{display:flex;gap:10px;font-size:12px}
+  .pep-label{color:var(--muted);min-width:80px;font-size:11px}
+  .pep-val{color:var(--text);font-weight:500}
+  .pep-alert{background:rgba(247,100,122,.08);border:1px solid rgba(247,100,122,.25);border-radius:6px;padding:8px 12px;font-size:11px;color:var(--red);margin-top:4px}
+
+  /* SCHEDULE TIMELINE */
+  .timeline{display:flex;flex-direction:column;gap:0}
+  .tl-row{display:grid;grid-template-columns:70px 1fr;gap:0;border-bottom:1px solid var(--border)}
+  .tl-row:last-child{border-bottom:none}
+  .tl-time{padding:12px 14px;background:var(--card);border-right:1px solid var(--border);font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;color:var(--bright);display:flex;align-items:flex-start;padding-top:14px;line-height:1}
+  .tl-content{padding:12px 14px;background:var(--surface)}
+  .tl-label{font-weight:700;font-size:12px;color:#fff;margin-bottom:4px}
+  .tl-items{display:flex;flex-direction:column;gap:3px}
+  .tl-item{font-size:11px;color:var(--muted);display:flex;gap:6px;align-items:center}
+  .tl-item::before{content:'';width:5px;height:5px;border-radius:50%;flex-shrink:0}
+
+  /* TRAINING */
+  .week-grid{border:1px solid var(--border);border-top:none;border-radius:0 0 12px 12px;overflow:hidden}
+  .day-row{background:var(--surface);border-bottom:1px solid var(--border);display:grid;grid-template-columns:80px 1fr}
+  .day-row:last-child{border-bottom:none}
+  .day-label{padding:12px;border-right:1px solid var(--border);display:flex;flex-direction:column;justify-content:center;gap:4px}
+  .day-name{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:800;color:#fff;line-height:1}
+  .dtype{font-size:9px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:2px 6px;border-radius:3px;width:fit-content;margin-top:2px}
+  .dt-comp{background:rgba(79,142,247,.15);color:var(--p2)}
+  .dt-rest{background:rgba(122,130,160,.1);color:var(--muted)}
+  .dt-card{background:rgba(247,100,122,.15);color:var(--red)}
+  .dt-hiit{background:rgba(247,163,79,.15);color:var(--p3)}
+  .dt-iso{background:rgba(62,207,142,.15);color:var(--p1)}
+  .day-content{padding:12px 14px}
+  .day-focus{font-size:12px;font-weight:700;color:#fff;margin-bottom:6px}
+  .day-focus span{font-weight:400;color:var(--muted);font-size:11px}
+  .exlist{display:flex;flex-direction:column;gap:3px}
+  .ex{display:grid;grid-template-columns:1fr auto auto;gap:8px;font-size:11px;padding:4px 0;border-bottom:1px solid rgba(42,48,72,.5);align-items:center}
+  .ex:last-child{border-bottom:none}
+  .ex-n{color:var(--text);font-weight:500}
+  .ex-s{color:var(--muted);white-space:nowrap}
+  .ex-r{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;white-space:nowrap;text-align:right}
+  .rest-row{padding:12px 14px;color:var(--muted);font-size:12px;display:flex;gap:8px;align-items:center}
+
+  /* COACH NOTES */
+  .coach-card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:14px}
+  .coach-hdr{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;gap:10px;align-items:center}
+  .coach-hdr h4{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:800;color:#fff}
+  .coach-body{padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+  .coach-item{display:flex;gap:10px;align-items:flex-start;font-size:12px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+  .coach-item:last-child{border-bottom:none;padding-bottom:0}
+  .ci-icon{font-size:18px;flex-shrink:0;line-height:1.3}
+  .ci-text strong{color:#fff;display:block;margin-bottom:2px;font-size:12px}
+
+  /* ALERT BOX */
+  .alert{border-radius:10px;padding:14px 16px;font-size:12px;display:flex;gap:10px;margin-bottom:14px;border:1px solid}
+  .alert-red{background:rgba(247,100,122,.07);border-color:rgba(247,100,122,.3);color:var(--red)}
+  .alert-green{background:rgba(62,207,142,.07);border-color:rgba(62,207,142,.3);color:var(--p1)}
+  .alert-gold{background:rgba(247,201,79,.07);border-color:rgba(247,201,79,.3);color:var(--gold)}
+
+  /* PROGRESS TABLE */
+  .prog-table{width:100%;border-collapse:collapse;border-radius:10px;overflow:hidden;border:1px solid var(--border)}
+  .prog-table th{background:var(--card);padding:10px 14px;text-align:left;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border)}
+  .prog-table td{padding:10px 14px;border-bottom:1px solid var(--border);font-size:12px}
+  .prog-table tr:last-child td{border-bottom:none}
+  .prog-table tr:nth-child(even) td{background:rgba(30,35,51,.5)}
+  .prog-table .highlight td{background:rgba(62,207,142,.07)!important;color:var(--p1);font-weight:600}
+
+  @media(max-width:600px){
+    .macro-row{grid-template-columns:repeat(2,1fr)}
+    .meal{grid-template-columns:1fr}
+    .meal-kcal{display:none}
+    .day-row{grid-template-columns:70px 1fr}
+    .stat-row{gap:8px}
+    .stat-pill{flex:1;min-width:80px}
+    .supp-row{grid-template-columns:1fr auto}
+    .supp-why{grid-column:1/-1}
+  }
+</style>
+</head>
+<body>
+
+<div class="top-nav">
+  <div class="nav-tab active" onclick="setSection('alimentar')">🍽️ Alimentação</div>
+  <div class="nav-tab" onclick="setSection('suplementos')">💊 Suplementos & Peps</div>
+  <div class="nav-tab" onclick="setSection('treino')">🏋️ Treino</div>
+  <div class="nav-tab" onclick="setSection('coach')">🎯 Coach Notes</div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SEÇÃO: ALIMENTAÇÃO
+═══════════════════════════════════════ -->
+<div class="section active" id="sec-alimentar">
+
+  <div class="hero-card">
+    <div class="hero-eyebrow">Protocolo Alimentar · Julho → Novembro</div>
+    <div class="hero-title">Plano <span>Alimentar</span><br>4 Fases</div>
+    <div class="hero-sub">Recomposição corporal · Preservar e recuperar massa magra · Meta: 18–20% BF</div>
+    <div class="stat-row">
+      <div class="stat-pill"><div class="sv" style="color:var(--red)">93kg</div><div class="sl">Peso atual</div></div>
+      <div class="stat-pill"><div class="sv" style="color:var(--p3)">28%</div><div class="sl">BF atual</div></div>
+      <div class="stat-pill"><div class="sv" style="color:var(--p1)">~20%</div><div class="sl">Meta nov</div></div>
+      <div class="stat-pill"><div class="sv" style="color:var(--p2)">67kg</div><div class="sl">Massa magra</div></div>
+    </div>
+  </div>
+
+  <!-- PHASE TABS -->
+  <div class="phase-tabs" id="food-tabs">
+    <div class="ptab active" onclick="setPhase('food',0)" id="ftab-0" style="border-color:var(--p1);color:#fff;background:rgba(62,207,142,.1)">🟢 Fase 1 · Diet Break</div>
+    <div class="ptab" onclick="setPhase('food',1)" id="ftab-1">🔵 Fase 2 · Déficit Retomado</div>
+    <div class="ptab" onclick="setPhase('food',2)" id="ftab-2">🟠 Fase 3 · Déficit + Refeed</div>
+    <div class="ptab" onclick="setPhase('food',3)" id="ftab-3">🟣 Fase 4 · Déficit Moderado</div>
+  </div>
+
+  <!-- FASE 1 FOOD -->
+  <div class="pcontent active" id="food-0">
+    <div class="phase-hdr" style="background:rgba(62,207,142,.04)">
+      <div class="pbadge" style="background:rgba(62,207,142,.15);color:var(--p1)">Jul · sem 1-2 · 10–14 dias</div>
+      <div><h3 style="color:var(--p1)">Diet Break</h3><p>Reset metabólico · Restaura leptina e T3 · 2.850 kcal</p></div>
+    </div>
+    <div class="macro-row">
+      <div class="mc"><div class="mv" style="color:var(--red)">2.850</div><div class="ml">kcal/dia</div></div>
+      <div class="mc"><div class="mv" style="color:var(--p1)">230g</div><div class="ml">Proteína</div></div>
+      <div class="mc"><div class="mv" style="color:var(--p2)">290g</div><div class="ml">Carboidrato</div></div>
+      <div class="mc"><div class="mv" style="color:var(--p3)">70g</div><div class="ml">Gordura</div></div>
+    </div>
+    <div class="meals">
+      <div class="meal">
+        <div><div class="meal-name">☀️ Café da Manhã</div><div class="meal-time">06:00 – 06:30 · Antes do trabalho</div>
+          <ul class="food-list">
+            <li class="food-item"><span class="fqty">3 unid.</span>Ovos inteiros</li>
+            <li class="food-item"><span class="fqty">2 unid.</span>Claras de ovo</li>
+            <li class="food-item"><span class="fqty">120 g</span>Frango grelhado</li>
+            <li class="food-item"><span class="fqty">3 col.</span>Tapioca</li>
+            <li class="food-item"><span class="fqty">1 col.</span>Azeite extra virgem</li>
+            <li class="food-item"><span class="fqty">—</span>Café preto s/ açúcar</li>
+          </ul>
+        </div>
+        <div class="meal-kcal"><div class="kn">680</div><div class="ku">kcal</div><div class="mmacros"><span class="mm mp">P 62g</span><span class="mm mc2">C 45g</span><span class="mm mf">G 22g</span></div></div>
+      </div>
+      <div class="meal">
+        <div><div class="meal-name">🍱 Almoço</div><div class="meal-time">13:30 – 14:30 · Intervalo do trabalho</div>
+          <ul class="food-list">
+            <li class="food-item"><span class="fqty">200 g</span>Arroz branco cozido</li>
+            <li class="food-item"><span class="fqty">200 g</span>Frango grelhado</li>
+            <li class="food-item"><span class="fqty">à vont.</span>Brócolis / abobrinha</li>
+            <li class="food-item"><span class="fqty">1 fio</span>Azeite</li>
+          </ul>
+        </div>
+        <div class="meal-kcal"><div class="kn">660</div><div class="ku">kcal</div><div class="mmacros"><span class="mm mp">P 55g</span><span class="mm mc2">C 75g</span><span class="mm mf">G 10g</span></div></div>
+      </div>
+      <div class="meal">
+        <div><div class="meal-name">⚡ Pré-Treino</div><div class="meal-time">17:30 – 18:00</div>
+          <ul class="food-list">
+            <li class="food-item"><span class="fqty">40 g</span>Whey isolado</li>
+            <li class="food-item"><span class="fqty">1 unid.</span>Banana média</li>
+            <li class="food-item"><span class="fqty">200 ml</span>Água</li>
+            <li class="food-item"><span class="fqty">5 g</span>Creatina</li>
+          </ul>
+        </div>
+        <div class="meal-kcal"><div class="kn">320</div><div class="ku">kcal</div><div class="mmacros"><span class="mm mp">P 38g</span><span class="mm mc2">C 35g</span><span class="mm mf">G 2g</span></div></div>
+      </div>
+      <div class="meal">
+        <div><div class="meal-name">🏋️ Pós-Treino</div><div class="meal-time">19:30 – 20:00 · Janela anabólica</div>
+          <ul class="food-list">
+            <li class="food-item"><span class="fqty">180 g</span>Arroz branco</li>
+            <li class="food-item"><span class="fqty">180 g</span>Patinho moído ou frango</li>
+            <li class="food-item"><span class="fqty">1 fio</span>Azeite extra virgem</li>
+            <li class="food-item"><span class="fqty">à vont.</span>Salada verde folhosa</li>
+          </ul>
+        </div>
+        <div class="meal-kcal"><div class="kn">620</div><div class="ku">kcal</div><div class="mmacros"><span class="mm mp">P 52g</span><span class="mm mc2">C 70g</span><span class="mm mf">G 10g</span></div></div>
+      </div>
+      <div class="meal">
+        <div><div class="meal-name">🌙 Jantar</div><div class="meal-time">20:30 – 21:00 · Última refeição</div>
+          <ul class="food-list">
+            <li class="food-item"><span class="fqty">2 col.</span>Tapioca</li>
+            <li class="food-item"><span class="fqty">3 unid.</span>Ovos mexidos</li>
+            <li class="food-item"><span class="fqty">80 g</span>Frango</li>
+          </ul>
+        </div>
+        <div class="meal-kcal"><div class="kn">480</div><div class="ku">kcal</div><div class="mmacros"><span class="mm mp">P 45g</span><span class="mm mc2">C 35g</span><span class="mm mf">G 14g</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FASE 2 FOOD -->
+  <div class="pcontent" id="food-1">
+    <div class="phase-hdr" style="background:rgba(79,142,247,.04)">
+      <div class="pbadge" style="background:rgba(79,142,247,.15);color:var(--p2)">Jul sem 3-4 → Ago · ~5 semanas</div>
+      <div><h3 style="color:var(--p2)">Déficit Retomado</h3><p>Perda de gordura real começa aqui · 2.400 kcal</p></div>
+    </div>
+    <div class="macro-row">
+      <div class="mc"><div class="mv" style="color:var(--red)">2.400</div><div class="ml">kcal/dia</div></div>
+      <div class="mc"><div class="mv" style="color:var(--p1)">225g</div><div class="ml">Proteína</div></div>
+      <div class="mc"><div class="mv" style="color:var(--p2)">230g</div><div class="ml">Carboidrato</div></div>
+      <div class="mc"><div class="mv" style="color:var(--p3)">60g</div><div class="ml">Gordura</div></div>
+    </div>
+    <div class="meals">
+      <div class="meal">
+        <div><div class="meal-name">☀️ Café da Manhã</div><div class="meal-time">06:00 – 06:30</div>
+          <ul class="food-list">
+            <li class="food-item"><span class="fqty">3 unid.</span>Ovos inteiros</li>
+            <li class="food-item"><span class="fqty">2 unid.</span>Claras de ovo</li>
+            <li class="food-item"><span class="fqty">100 g</span>Frango grelhado</li>
+            <li class="food-item"><span class="fqty">2 col.</span>Tapioca</li>
+            <li class="food-item"><span class="fqty">1 col.</span>Azeite extra virgem</li>
+            <li class="food-item"><span class="fqty">—</span>Café preto</li>
+          </ul>
+        </div>
+        <div class="meal-kcal"><div class="kn">590</div><div class="ku">kcal</div><div class="mmacros"><span class="mm mp">P 58g</span><span class="mm mc2">C 35g</span><span class="mm mf">G 20g</span></div></div>
+      </div>
+      <div class="meal">
+        <div><div class="meal-name">🍱 Almoço</div><div class="meal-time">13:30 – 14:30 · Maior refeição</div>
+          <ul class="food-list">
+            <li class="food-item"><span class="fqty">180 g</span>Arroz branco cozido</li>
+            <li class="food-item"><span class="fqty">200 g</span>Frango grelhado</li>
+            <li class="food-item"><span class="fqty">à vont.</span>Brócolis / legumes</li>
+            <li class="food-item"><span class="fqty">1 fio</span>Azeite</li>
+          </ul>
+        </div>
+        <div class="meal-kcal"><div class="kn">610</div><div class="ku">kcal</div><div class="mmacros"><span class="mm mp">P 55g</span><span class="mm mc2">C 68g</span><span class="mm mf">G 10g</span></div></div>
+      </div>
+      <div class="meal">
+        <div><div class="meal-name">⚡ Pré-Treino</div><div class="meal-time">17:30 – 18:00</div>
+          <ul class="food-list">
+            <li class="food-item"><span class="fqty">35 g</span>Whey isolado</li>
+            <li class="food-item"><span class="fqty">200 ml</span>Água</li>
+            <li class="food-item"><span class="fqty">5 g</span>Creatina</li>
+          </ul>
+        </div>
+        <div class="meal-kcal"><div class="kn">155</div><div class="ku">kcal</div><div class="mmacros"><span class="mm mp">P 33g</span><span class="mm mc2">C 2g</span><span class="mm mf">G 1g</span></div></div>
+      </div>
+      <div class="meal">
+        <div><div class="meal-name">🏋️ Pós-Treino</div><div class="meal-time">19:30 – 20:00 · Janela anabólica</div>
+          <ul class="food-list">
+            <li class="food-item"><span class="fqty">150 g</span>Arroz branco</li>
+            <li class="food-item"><span class="fqty">180 g</span>Frango ou patinho</li>
+            <li class="food-item"><span class="fqty">1 fio</span>Azeite</li>
+            <li class="food-item"><span class="fqty">à vont.</span>Salada verde</li>
+          </ul>
+        </div>
+        <div class="meal-kcal"><div class="kn">560</div><div class="ku">kcal</div><div class="mmacros"><span class="mm mp">P 50g</span><span class="mm mc2">C 60g</span><span class="mm mf">G 10g</span></div></div>
+      </div>
+      <div class="meal">
+        <div><div class="meal-name">🌙 Jantar</div><div class="meal-time">20:30 – 21:00</div>
+          <ul class="food-list">
+            <li class="food-item"><span class="fqty">1,5 col.</span>Tapioca</li>
+            <li class="food-item"><span class="fqty">3 unid.</span>Ovos</li>
+            <li class="food-item"><span class="fqty">50 g</span>Frango</li>
+          </ul>
+        </div>
+        <div class="meal-kcal"><div class="kn">385</div><div class="ku">kcal</div><div class="mmacros"><span class="mm mp">P 38g</span><span class="mm mc2">C 22g</span><span class="mm mf">G 14g</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FASE 3 FOOD -->
+  <div class="pcontent" id="food-2">
+    <div class="phase-hdr" style="background:rgba(247,163,79,.04)">
+      <div class="pbadge" style="background:rgba(247,163,79,.15);color:var(--p3)">Setembro · ~4 semanas</div>
+      <div><h3 style="color:var(--p3)">Déficit + Refeed</h3><p>2.350 kcal déficit · 2.800 kcal no dia de refeed (segunda)</p></div>
+    </div>
+    <div class="macro-row">
+      <div class="mc"><div class="mv" style="color:var(--red)">2.350</div><div class="ml">kcal déficit</div></div>
+      <div class="mc"><div class="mv" style="color:var(--red)">2.800</div><div class="ml">kcal refeed</div></div>
+      <div class="mc"><div class="mv" style="color:var(--p1)">220g</div><div class="ml">Proteína</div></div>
+      <div class="mc"><div class="mv" style="color:var(--p2)">↑ carbo</div><div class="ml">no refeed</div></div>
+    </div>
+    <div style="padding:12px 0 0">
+      <div class="refeed-note rn-amber">🟠 <span><strong>6 dias/semana:</strong> 2.350 kcal — seguir o plano abaixo normalmente.</span></div>
+      <div class="refeed-note rn-blue">🔵 <span><strong>Dia de Refeed (segunda · dia de pernas):</strong> 2.800 kcal. O aumento vem todo de carboidratos — arroz e batata doce. Proteína e gordura iguais.</span></div>
+    </div>
+    <div class="meals">
+      <div class="meal">
+        <div><div class="meal-name">☀️ Café da Manhã</div><div class="meal-time">06:00 – 06:30</div>
+          <ul class="food-list">
+            <li class="food-item"><span class="fqty">3 unid.</span>Ovos inteiros</li>
+            <li class="food-item"><span class="fqty">2 unid.</span>Claras</li>
+            <li class="food-item"><span class="fqty">100 g</span>Frango</li>
+            <li class="food-item"><span class="fqty">2 col.</span>Tapioca</li>
+            <li class="food-item"><span class="fqty">1 col.</span>Azeite</li>
+            <li class="food-item"><span class="fqty">—</span>Café preto</li>
+          </ul>
+        </div>
+        <div class="meal-kcal"><div class="kn">580</div><div class="ku">kcal</div><div class="mmacros"><span class="mm mp">P 57g</span><span class="mm mc2">C 33g</span><span class="mm mf">G 20g</span></div></div>
+      </div>
+      <div class="meal">
+        <div><div class="meal-name">🍱 Almoço</div><div class="meal-time">13:30 – 14:30</div>
+          <ul class="food-list">
+            <li class="food-item"><span class="fqty">170 g</span>Arroz branco</li>
+            <li class="food-item"><span class="fqty">200 g</span>Frango</li>
+            <li class="food-item"><span class="fqty">à vont.</span>Legumes</li>
+            <li class="food-item"><span class="fqty">—</span>Refeed: +60g arroz extra 🔵</li>
+          </ul>
+        </div>
+        <div class="meal-kcal"><div class="kn">590</div><div class="ku">kcal</div><div class="mmacros"><span class="mm mp">P 54g</span><span class="mm mc2">C 63g</span><span class="mm mf">G 10g</span></div></div>
+      </div>
+      <div class="meal">
+        <div><div class="meal-name">⚡ Pré-Treino</div><div class="meal-time">17:30 – 18:00</div>
+          <ul class="food-list">
+            <li class="food-item"><span class="fqty">35 g</span>Whey isolado</li>
+            <li class="food-item"><span class="fqty">200 ml</span>Água</li>
+            <li class="food-item"><span class="fqty">5 g</span>Creatina</li>
+            <li class="food-item"><span class="fqty">2 g</span>L-Carnitina</li>
+          </ul>
+        </div>
+        <div class="meal-kcal"><div class="kn">160</div><div class="ku">kcal</div><div class="mmacros"><span class="mm mp">P 33g</span><span class="mm mc2">C 2g</span><span class="mm mf">G 1g</span></div></div>
+      </div>
+      <div class="meal">
+        <div><div class="meal-name">🏋️ Pós-Treino</div><div class="meal-time">19:30 – 20:00</div>
+          <ul class="food-list">
+            <li class="food-item"><span class="fqty">150 g</span>Arroz</li>
+            <li class="food-item"><span class="fqty">180 g</span>Frango ou patinho</li>
+            <li class="food-item"><span class="fqty">1 fio</span>Azeite</li>
+            <li class="food-item"><span class="fqty">—</span>Refeed: +50g batata doce 🔵</li>
+          </ul>
+        </div>
+        <div class="meal-kcal"><div class="kn">540</div><div class="ku">kcal</div><div class="mmacros"><span class="mm mp">P 50g</span><span class="mm mc2">C 58g</span><span class="mm mf">G 10g</span></div></div>
+      </div>
+      <div class="meal">
+        <div><div class="meal-name">🌙 Jantar</div><div class="meal-time">20:30 – 21:00</div>
+          <ul class="food-list">
+            <li class="food-item"><span class="fqty">1,5 col.</span>Tapioca</li>
+            <li class="food-item"><span class="fqty">3 unid.</span>Ovos</li>
+            <li class="food-item"><span class="fqty">50 g</span>Frango</li>
+          </ul>
+        </div>
+        <div class="meal-kcal"><div class="kn">380</div><div class="ku">kcal</div><div class="mmacros"><span class="mm mp">P 38g</span><span class="mm mc2">C 22g</span><span class="mm mf">G 14g</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FASE 4 FOOD -->
+  <div class="pcontent" id="food-3">
+    <div class="phase-hdr" style="background:rgba(200,109,215,.04)">
+      <div class="pbadge" style="background:rgba(200,109,215,.15);color:var(--p4)">Outubro → Novembro · ~6 semanas</div>
+      <div><h3 style="color:var(--p4)">Déficit Moderado</h3><p>Ajuste fino · Reta final · Transição para manutenção em novembro</p></div>
+    </div>
+    <div class="macro-row">
+      <div class="mc"><div class="mv" style="color:var(--red)">2.200</div><div class="ml">kcal/dia</div></div>
+      <div class="mc"><div class="mv" style="color:var(--p1)">215g</div><div class="ml">Proteína</div></div>
+      <div class="mc"><div class="mv" style="color:var(--p2)">200g</div><div class="ml">Carboidrato</div></div>
+      <div class="mc"><div class="mv" style="color:var(--p3)">58g</div><div class="ml">Gordura</div></div>
+    </div>
+    <div class="meals">
+      <div class="meal">
+        <div><div class="meal-name">☀️ Café da Manhã</div><div class="meal-time">06:00 – 06:30</div>
+          <ul class="food-list">
+            <li class="food-item"><span class="fqty">3 unid.</span>Ovos inteiros</li>
+            <li class="food-item"><span class="fqty">2 unid.</span>Claras</li>
+            <li class="food-item"><span class="fqty">100 g</span>Frango</li>
+            <li class="food-item"><span class="fqty">1,5 col.</span>Tapioca</li>
+            <li class="food-item"><span class="fqty">1 col.</span>Azeite</li>
+            <li class="food-item"><span class="fqty">—</span>Café preto</li>
+          </ul>
+        </div>
+        <div class="meal-kcal"><div class="kn">540</div><div class="ku">kcal</div><div class="mmacros"><span class="mm mp">P 56g</span><span class="mm mc2">C 26g</span><span class="mm mf">G 20g</span></div></div>
+      </div>
+      <div class="meal">
+        <div><div class="meal-name">🍱 Almoço</div><div class="meal-time">13:30 – 14:30</div>
+          <ul class="food-list">
+            <li class="food-item"><span class="fqty">150 g</span>Arroz branco</li>
+            <li class="food-item"><span class="fqty">200 g</span>Frango</li>
+            <li class="food-item"><span class="fqty">à vont.</span>Legumes</li>
+          </ul>
+        </div>
+        <div class="meal-kcal"><div class="kn">540</div><div class="ku">kcal</div><div class="mmacros"><span class="mm mp">P 53g</span><span class="mm mc2">C 56g</span><span class="mm mf">G 8g</span></div></div>
+      </div>
+      <div class="meal">
+        <div><div class="meal-name">⚡ Pré-Treino</div><div class="meal-time">17:30 – 18:00</div>
+          <ul class="food-list">
+            <li class="food-item"><span class="fqty">35 g</span>Whey isolado</li>
+            <li class="food-item"><span class="fqty">200 ml</span>Água</li>
+            <li class="food-item"><span class="fqty">5 g</span>Creatina</li>
+            <li class="food-item"><span class="fqty">2 g</span>L-Carnitina</li>
+          </ul>
+        </div>
+        <div class="meal-kcal"><div class="kn">155</div><div class="ku">kcal</div><div class="mmacros"><span class="mm mp">P 33g</span><span class="mm mc2">C 2g</span><span class="mm mf">G 1g</span></div></div>
+      </div>
+      <div class="meal">
+        <div><div class="meal-name">🏋️ Pós-Treino</div><div class="meal-time">19:30 – 20:00</div>
+          <ul class="food-list">
+            <li class="food-item"><span class="fqty">130 g</span>Arroz branco</li>
+            <li class="food-item"><span class="fqty">180 g</span>Frango ou patinho</li>
+            <li class="food-item"><span class="fqty">1 fio</span>Azeite</li>
+            <li class="food-item"><span class="fqty">à vont.</span>Salada verde</li>
+          </ul>
+        </div>
+        <div class="meal-kcal"><div class="kn">490</div><div class="ku">kcal</div><div class="mmacros"><span class="mm mp">P 48g</span><span class="mm mc2">C 50g</span><span class="mm mf">G 10g</span></div></div>
+      </div>
+      <div class="meal">
+        <div><div class="meal-name">🌙 Jantar</div><div class="meal-time">20:30 – 21:00</div>
+          <ul class="food-list">
+            <li class="food-item"><span class="fqty">1 col.</span>Tapioca</li>
+            <li class="food-item"><span class="fqty">3 unid.</span>Ovos</li>
+            <li class="food-item"><span class="fqty">50 g</span>Frango</li>
+          </ul>
+        </div>
+        <div class="meal-kcal"><div class="kn">360</div><div class="ku">kcal</div><div class="mmacros"><span class="mm mp">P 37g</span><span class="mm mc2">C 16g</span><span class="mm mf">G 14g</span></div></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════
+     SEÇÃO: SUPLEMENTOS
+═══════════════════════════════════════ -->
+<div class="section" id="sec-suplementos">
+
+  <div class="hero-card">
+    <div class="hero-eyebrow">Protocolo de Suplementação</div>
+    <div class="hero-title">Suplementos <span>&</span> Peptídeos</div>
+    <div class="hero-sub">Com doses, horários e motivos — ajustado para o seu cronograma diário</div>
+  </div>
+
+  <div class="sec-title">Horário Diário Completo</div>
+
+  <div class="supp-block">
+    <div class="timeline">
+      <div class="tl-row">
+        <div class="tl-time" style="color:var(--p3)">06:00</div>
+        <div class="tl-content">
+          <div class="tl-label">☀️ Café da Manhã — com comida</div>
+          <div class="tl-items">
+            <div class="tl-item" style="--c:var(--p3)"><span style="width:5px;height:5px;border-radius:50%;background:var(--p3);display:inline-block;flex-shrink:0"></span>Vitamina D3 + K2 — 5.000 UI D3 / 100 mcg K2</div>
+            <div class="tl-item"><span style="width:5px;height:5px;border-radius:50%;background:var(--p2);display:inline-block;flex-shrink:0"></span>Ômega-3 — 3–4 g (com gordura da refeição)</div>
+            <div class="tl-item"><span style="width:5px;height:5px;border-radius:50%;background:var(--p1);display:inline-block;flex-shrink:0"></span>Zinco — 30 mg</div>
+            <div class="tl-item"><span style="width:5px;height:5px;border-radius:50%;background:var(--red);display:inline-block;flex-shrink:0"></span>Vitamina C — 1 g</div>
+          </div>
+        </div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-time" style="color:var(--p2)">17:30</div>
+        <div class="tl-content">
+          <div class="tl-label">⚡ Pré-Treino</div>
+          <div class="tl-items">
+            <div class="tl-item"><span style="width:5px;height:5px;border-radius:50%;background:var(--p1);display:inline-block;flex-shrink:0"></span>Creatina Monohidratada — 5 g</div>
+            <div class="tl-item"><span style="width:5px;height:5px;border-radius:50%;background:var(--p3);display:inline-block;flex-shrink:0"></span>L-Carnitina — 2 g (fase 3 em diante)</div>
+          </div>
+        </div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-time" style="color:var(--p1)">19:30</div>
+        <div class="tl-content">
+          <div class="tl-label">🏋️ Pós-Treino imediato</div>
+          <div class="tl-items">
+            <div class="tl-item"><span style="width:5px;height:5px;border-radius:50%;background:var(--p1);display:inline-block;flex-shrink:0"></span>Whey Isolado — 35–40 g com água</div>
+          </div>
+        </div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-time" style="color:var(--p4)">20:00</div>
+        <div class="tl-content">
+          <div class="tl-label">💉 Peptídeos — estômago vazio (entre whey e jantar)</div>
+          <div class="tl-items">
+            <div class="tl-item"><span style="width:5px;height:5px;border-radius:50%;background:var(--p4);display:inline-block;flex-shrink:0"></span>CJC-1295 s/DAC — 100 mcg subcutâneo</div>
+            <div class="tl-item"><span style="width:5px;height:5px;border-radius:50%;background:var(--p4);display:inline-block;flex-shrink:0"></span>Ipamorelin — 100 mcg subcutâneo (mesma seringa)</div>
+          </div>
+        </div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-time" style="color:var(--muted)">20:30</div>
+        <div class="tl-content">
+          <div class="tl-label">🌙 Jantar — com comida</div>
+          <div class="tl-items">
+            <div class="tl-item"><span style="width:5px;height:5px;border-radius:50%;background:var(--p1);display:inline-block;flex-shrink:0"></span>L-Glutamina — 10 g</div>
+          </div>
+        </div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-time" style="color:var(--muted)">22:00</div>
+        <div class="tl-content">
+          <div class="tl-label">😴 Pré-sono</div>
+          <div class="tl-items">
+            <div class="tl-item"><span style="width:5px;height:5px;border-radius:50%;background:var(--p4);display:inline-block;flex-shrink:0"></span>Ashwagandha — 600 mg</div>
+            <div class="tl-item"><span style="width:5px;height:5px;border-radius:50%;background:var(--p2);display:inline-block;flex-shrink:0"></span>Magnésio Glicinato — 300–400 mg</div>
+          </div>
+        </div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-time" style="color:var(--red)">1x/sem</div>
+        <div class="tl-content">
+          <div class="tl-label">💉 Retatrutida — mesmo dia e horário toda semana</div>
+          <div class="tl-items">
+            <div class="tl-item"><span style="width:5px;height:5px;border-radius:50%;background:var(--red);display:inline-block;flex-shrink:0"></span>5 mg subcutâneo · Rotacionar: barriga / lateral da coxa</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-title">Peptídeos — Detalhamento</div>
+
+  <div class="pep-card">
+    <div class="pep-header">
+      <div><div class="pep-name">CJC-1295 s/DAC + Ipamorelin</div><div style="font-size:11px;color:var(--muted);margin-top:3px">Aplicar juntos na mesma seringa de insulina</div></div>
+      <div class="pep-badge" style="background:rgba(200,109,215,.15);color:var(--p4)">GH Estimulante</div>
+    </div>
+    <div class="pep-body">
+      <div class="pep-row"><span class="pep-label">Dose</span><span class="pep-val">100 mcg CJC + 100 mcg Ipamorelin</span></div>
+      <div class="pep-row"><span class="pep-label">Horário</span><span class="pep-val">20:00 — estômago vazio (entre whey e jantar)</span></div>
+      <div class="pep-row"><span class="pep-label">Frequência</span><span class="pep-val">5–7x/semana (seg–sex mínimo)</span></div>
+      <div class="pep-row"><span class="pep-label">Benefícios</span><span class="pep-val">Eleva GH endógeno · lipólise · recuperação muscular · sono profundo</span></div>
+      <div class="pep-alert">⚠️ Estômago vazio obrigatório — comer 30 min depois (jantar). Efeito cai até 70% com comida no estômago.</div>
+    </div>
+  </div>
+
+  <div class="pep-card">
+    <div class="pep-header">
+      <div><div class="pep-name">BPC-157</div><div style="font-size:11px;color:var(--muted);margin-top:3px">Opcional — prioridade se houver dor articular</div></div>
+      <div class="pep-badge" style="background:rgba(62,207,142,.15);color:var(--p1)">Recuperação</div>
+    </div>
+    <div class="pep-body">
+      <div class="pep-row"><span class="pep-label">Dose</span><span class="pep-val">250–500 mcg/dia</span></div>
+      <div class="pep-row"><span class="pep-label">Horário</span><span class="pep-val">Manhã em jejum OU pós-treino</span></div>
+      <div class="pep-row"><span class="pep-label">Duração</span><span class="pep-val">8–12 semanas contínuas</span></div>
+      <div class="pep-row"><span class="pep-label">Benefícios</span><span class="pep-val">Recuperação muscular e articular · anti-inflamatório · trabalho braçal + treino intenso</span></div>
+      <div class="pep-alert">⚠️ Não usar com ibuprofeno ou anti-inflamatórios — cancelam o efeito completamente.</div>
+    </div>
+  </div>
+
+  <div class="alert alert-gold">⚠️ <strong>Ovos inteiros + claras:</strong> 3 ovos inteiros = 3 claras + 3 gemas. Adicionar 2 claras = total de 5 claras + 3 gemas no prato. Mistura tudo junto na frigideira.</div>
+
+</div>
+
+<!-- ═══════════════════════════════════════
+     SEÇÃO: TREINO
+═══════════════════════════════════════ -->
+<div class="section" id="sec-treino">
+
+  <div class="hero-card">
+    <div class="hero-eyebrow">Protocolo de Treino · Julho → Novembro</div>
+    <div class="hero-title">Plano de <span>Treino</span><br>4 Fases</div>
+    <div class="hero-sub">Treino 17:30–19:30 · Foco em progressão de carga · Preservar e recuperar massa</div>
+    <div class="stat-row">
+      <div class="stat-pill"><div class="sv" style="color:var(--p1)">4–5x</div><div class="sl">musculação/sem</div></div>
+      <div class="stat-pill"><div class="sv" style="color:var(--red)">2–3x</div><div class="sl">cardio/sem</div></div>
+      <div class="stat-pill"><div class="sv" style="color:var(--p2)">COMP</div><div class="sl">prioridade</div></div>
+      <div class="stat-pill"><div class="sv" style="color:var(--p3)">5–15</div><div class="sl">reps</div></div>
+    </div>
+  </div>
+
+  <div class="phase-tabs" id="train-tabs">
+    <div class="ptab active" onclick="setPhase('train',0)" id="ttab-0" style="border-color:var(--p1);color:#fff;background:rgba(62,207,142,.1)">🟢 Fase 1 · Diet Break</div>
+    <div class="ptab" onclick="setPhase('train',1)" id="ttab-1">🔵 Fase 2 · Déficit Retomado</div>
+    <div class="ptab" onclick="setPhase('train',2)" id="ttab-2">🟠 Fase 3 · Déficit + Refeed</div>
+    <div class="ptab" onclick="setPhase('train',3)" id="ttab-3">🟣 Fase 4 · Déficit Moderado</div>
+  </div>
+
+  <!-- FASE 1 TREINO -->
+  <div class="pcontent active" id="train-0">
+    <div class="phase-hdr" style="background:rgba(62,207,142,.04)">
+      <div class="pbadge" style="background:rgba(62,207,142,.15);color:var(--p1)">Jul sem 1-2 · 10–14 dias</div>
+      <div><h3 style="color:var(--p1)">Diet Break</h3><p>4x musculação · 2x LISS · Técnica, sem sobrecarga · 8–12 reps</p></div>
+    </div>
+    <div class="week-grid">
+      <div class="day-row"><div class="day-label"><div class="day-name">SEG</div><div class="dtype dt-comp">Peito + Tri</div></div>
+        <div class="day-content"><div class="day-focus">Empurrão Superior <span>· conexão mente-músculo</span></div>
+          <div class="exlist">
+            <div class="ex"><span class="ex-n">Supino Reto com Barra</span><span class="ex-s">4 séries</span><span class="ex-r" style="color:var(--p2)">8–10</span></div>
+            <div class="ex"><span class="ex-n">Supino Inclinado Halteres</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p2)">10–12</span></div>
+            <div class="ex"><span class="ex-n">Crossover / Peck Deck</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p1)">12–15</span></div>
+            <div class="ex"><span class="ex-n">Tríceps Corda na Polia</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p1)">12–15</span></div>
+            <div class="ex"><span class="ex-n">Tríceps Testa Barra EZ</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p1)">10–12</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="day-row"><div class="day-label"><div class="day-name">TER</div><div class="dtype dt-comp">Costas + Bi</div></div>
+        <div class="day-content"><div class="day-focus">Puxada Superior <span>· recuperação muscular</span></div>
+          <div class="exlist">
+            <div class="ex"><span class="ex-n">Remada Curvada com Barra</span><span class="ex-s">4 séries</span><span class="ex-r" style="color:var(--p2)">8–10</span></div>
+            <div class="ex"><span class="ex-n">Puxada Frontal (Pulley)</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p2)">10–12</span></div>
+            <div class="ex"><span class="ex-n">Remada Unilateral Halter</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p2)">10–12</span></div>
+            <div class="ex"><span class="ex-n">Rosca Direta com Barra</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p1)">10–12</span></div>
+            <div class="ex"><span class="ex-n">Rosca Alternada Halteres</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p1)">12</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="day-row"><div class="day-label"><div class="day-name">QUA</div><div class="dtype dt-card">LISS</div></div><div class="rest-row">🚶 Caminhada 40–45 min · 60–65% FCmáx · Sem musculação</div></div>
+      <div class="day-row"><div class="day-label"><div class="day-name">QUI</div><div class="dtype dt-comp">Pernas</div></div>
+        <div class="day-content"><div class="day-focus">Quadríceps + Posterior + Glúteo</div>
+          <div class="exlist">
+            <div class="ex"><span class="ex-n">Agachamento Livre</span><span class="ex-s">4 séries</span><span class="ex-r" style="color:var(--p2)">8–10</span></div>
+            <div class="ex"><span class="ex-n">Leg Press 45°</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p2)">10–12</span></div>
+            <div class="ex"><span class="ex-n">Cadeira Extensora</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p1)">12–15</span></div>
+            <div class="ex"><span class="ex-n">Mesa Flexora</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p1)">12–15</span></div>
+            <div class="ex"><span class="ex-n">Panturrilha em Pé</span><span class="ex-s">4 séries</span><span class="ex-r" style="color:var(--p1)">15–20</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="day-row"><div class="day-label"><div class="day-name">SEX</div><div class="dtype dt-iso">Ombro + Core</div></div>
+        <div class="day-content"><div class="day-focus">Deltoides + Abdômen</div>
+          <div class="exlist">
+            <div class="ex"><span class="ex-n">Desenvolvimento com Halteres</span><span class="ex-s">4 séries</span><span class="ex-r" style="color:var(--p2)">10–12</span></div>
+            <div class="ex"><span class="ex-n">Elevação Lateral</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p1)">12–15</span></div>
+            <div class="ex"><span class="ex-n">Elevação Frontal com Anilha</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p1)">12–15</span></div>
+            <div class="ex"><span class="ex-n">Prancha Abdominal</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p1)">40–60s</span></div>
+            <div class="ex"><span class="ex-n">Abdominal Crunch na Polia</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p1)">15–20</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="day-row"><div class="day-label"><div class="day-name">SAB</div><div class="dtype dt-card">LISS</div></div><div class="rest-row">🚴 Bike ou caminhada · 45 min · Ritmo leve</div></div>
+      <div class="day-row"><div class="day-label"><div class="day-name">DOM</div><div class="dtype dt-rest">Descanso</div></div><div class="rest-row">😴 Descanso total — obrigatório</div></div>
+    </div>
+  </div>
+
+  <!-- FASE 2 TREINO -->
+  <div class="pcontent" id="train-1">
+    <div class="phase-hdr" style="background:rgba(79,142,247,.04)">
+      <div class="pbadge" style="background:rgba(79,142,247,.15);color:var(--p2)">Jul sem 3-4 → Ago · ~5 semanas</div>
+      <div><h3 style="color:var(--p2)">Déficit Retomado</h3><p>5x musculação · 2x LISS · Progressão de carga obrigatória · 6–12 reps</p></div>
+    </div>
+    <div class="week-grid">
+      <div class="day-row"><div class="day-label"><div class="day-name">SEG</div><div class="dtype dt-comp">Peito + Tri</div></div>
+        <div class="day-content"><div class="day-focus">Empurrão Superior <span>· carga progressiva</span></div>
+          <div class="exlist">
+            <div class="ex"><span class="ex-n">Supino Reto com Barra</span><span class="ex-s">4 séries</span><span class="ex-r" style="color:var(--p2)">6–8</span></div>
+            <div class="ex"><span class="ex-n">Supino Inclinado Halteres</span><span class="ex-s">4 séries</span><span class="ex-r" style="color:var(--p2)">8–10</span></div>
+            <div class="ex"><span class="ex-n">Crossover / Peck Deck</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p1)">12–15</span></div>
+            <div class="ex"><span class="ex-n">Tríceps Corda Polia</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p1)">12–15</span></div>
+            <div class="ex"><span class="ex-n">Mergulho (Dips) no Banco</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p2)">10–12</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="day-row"><div class="day-label"><div class="day-name">TER</div><div class="dtype dt-comp">Costas + Bi</div></div>
+        <div class="day-content"><div class="day-focus">Puxada Superior <span>· terra entra aqui</span></div>
+          <div class="exlist">
+            <div class="ex"><span class="ex-n">Levantamento Terra</span><span class="ex-s">4 séries</span><span class="ex-r" style="color:var(--p2)">5–6</span></div>
+            <div class="ex"><span class="ex-n">Barra Fixa / Puxada Frontal</span><span class="ex-s">4 séries</span><span class="ex-r" style="color:var(--p2)">6–10</span></div>
+            <div class="ex"><span class="ex-n">Remada Curvada</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p2)">8–10</span></div>
+            <div class="ex"><span class="ex-n">Rosca Direta com Barra</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p1)">8–10</span></div>
+            <div class="ex"><span class="ex-n">Rosca Scott com Halter</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p1)">10–12</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="day-row"><div class="day-label"><div class="day-name">QUA</div><div class="dtype dt-comp">Pernas</div></div>
+        <div class="day-content"><div class="day-focus">Quadríceps + Posterior <span>· treino mais importante</span></div>
+          <div class="exlist">
+            <div class="ex"><span class="ex-n">Agachamento Livre</span><span class="ex-s">4 séries</span><span class="ex-r" style="color:var(--p2)">6–8</span></div>
+            <div class="ex"><span class="ex-n">Leg Press 45°</span><span class="ex-s">4 séries</span><span class="ex-r" style="color:var(--p2)">8–10</span></div>
+            <div class="ex"><span class="ex-n">Avanço com Halteres</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p2)">10/lado</span></div>
+            <div class="ex"><span class="ex-n">Mesa Flexora</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p1)">12–15</span></div>
+            <div class="ex"><span class="ex-n">Panturrilha em Pé</span><span class="ex-s">4 séries</span><span class="ex-r" style="color:var(--p1)">15–20</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="day-row"><div class="day-label"><div class="day-name">QUI</div><div class="dtype dt-card">LISS</div></div><div class="rest-row">🚶 Caminhada 40–50 min · Recuperação ativa</div></div>
+      <div class="day-row"><div class="day-label"><div class="day-name">SEX</div><div class="dtype dt-iso">Ombro + Trap</div></div>
+        <div class="day-content"><div class="day-focus">Deltoides Completo</div>
+          <div class="exlist">
+            <div class="ex"><span class="ex-n">Desenvolvimento Militar Barra</span><span class="ex-s">4 séries</span><span class="ex-r" style="color:var(--p2)">6–8</span></div>
+            <div class="ex"><span class="ex-n">Elevação Lateral</span><span class="ex-s">4 séries</span><span class="ex-r" style="color:var(--p1)">12–15</span></div>
+            <div class="ex"><span class="ex-n">Pássaro / Elevação Posterior</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p1)">12–15</span></div>
+            <div class="ex"><span class="ex-n">Encolhimento de Ombros</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p1)">10–12</span></div>
+            <div class="ex"><span class="ex-n">Prancha + Abdominal</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p1)">40s/15</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="day-row"><div class="day-label"><div class="day-name">SAB</div><div class="dtype dt-card">LISS</div></div><div class="rest-row">🚴 Bike ou natação · 45–50 min · Baixo impacto</div></div>
+      <div class="day-row"><div class="day-label"><div class="day-name">DOM</div><div class="dtype dt-rest">Descanso</div></div><div class="rest-row">😴 Descanso total — inegociável</div></div>
+    </div>
+  </div>
+
+  <!-- FASE 3 TREINO -->
+  <div class="pcontent" id="train-2">
+    <div class="phase-hdr" style="background:rgba(247,163,79,.04)">
+      <div class="pbadge" style="background:rgba(247,163,79,.15);color:var(--p3)">Setembro · ~4 semanas</div>
+      <div><h3 style="color:var(--p3)">Déficit + Refeed</h3><p>5x musculação · 2x LISS · 1x HIIT · Pernas na segunda (refeed)</p></div>
+    </div>
+    <div class="week-grid">
+      <div class="day-row"><div class="day-label"><div class="day-name">SEG</div><div class="dtype dt-comp">Pernas 🔥</div></div>
+        <div class="day-content"><div class="day-focus">Pernas — Dia de Refeed 🔵 <span>· comer 2.800 kcal hoje</span></div>
+          <div class="exlist">
+            <div class="ex"><span class="ex-n">Agachamento Livre</span><span class="ex-s">5 séries</span><span class="ex-r" style="color:var(--p2)">5–6</span></div>
+            <div class="ex"><span class="ex-n">Leg Press 45°</span><span class="ex-s">4 séries</span><span class="ex-r" style="color:var(--p2)">8–10</span></div>
+            <div class="ex"><span class="ex-n">Hack Squat ou Avanço</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p2)">10</span></div>
+            <div class="ex"><span class="ex-n">Cadeira Extensora</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p1)">12–15</span></div>
+            <div class="ex"><span class="ex-n">Mesa Flexora</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p1)">12–15</span></div>
+            <div class="ex"><span class="ex-n">Panturrilha em Pé</span><span class="ex-s">4 séries</span><span class="ex-r" style="color:var(--p1)">15–20</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="day-row"><div class="day-label"><div class="day-name">TER</div><div class="dtype dt-comp">Costas + Bi</div></div>
+        <div class="day-content"><div class="day-focus">Puxada Superior</div>
+          <div class="exlist">
+            <div class="ex"><span class="ex-n">Levantamento Terra</span><span class="ex-s">4 séries</span><span class="ex-r" style="color:var(--p2)">5</span></div>
+            <div class="ex"><span class="ex-n">Barra Fixa / Puxada Frontal</span><span class="ex-s">4 séries</span><span class="ex-r" style="color:var(--p2)">6–10</span></div>
+            <div class="ex"><span class="ex-n">Remada Curvada</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p2)">8–10</span></div>
+            <div class="ex"><span class="ex-n">Rosca Direta</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p1)">8–10</span></div>
+            <div class="ex"><span class="ex-n">Rosca Martelo</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p1)">10–12</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="day-row"><div class="day-label"><div class="day-name">QUA</div><div class="dtype dt-hiit">HIIT</div></div><div class="rest-row">🔥 <strong style="color:var(--p3)">HIIT 20 min</strong> · 30s sprint / 90s recuperação · 8–10 ciclos · Esteira ou bike</div></div>
+      <div class="day-row"><div class="day-label"><div class="day-name">QUI</div><div class="dtype dt-comp">Peito + Tri</div></div>
+        <div class="day-content"><div class="day-focus">Empurrão Superior</div>
+          <div class="exlist">
+            <div class="ex"><span class="ex-n">Supino Reto com Barra</span><span class="ex-s">4 séries</span><span class="ex-r" style="color:var(--p2)">6–8</span></div>
+            <div class="ex"><span class="ex-n">Supino Inclinado Halteres</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p2)">8–10</span></div>
+            <div class="ex"><span class="ex-n">Crossover / Peck Deck</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p1)">12–15</span></div>
+            <div class="ex"><span class="ex-n">Tríceps Corda</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p1)">12–15</span></div>
+            <div class="ex"><span class="ex-n">Tríceps Testa EZ</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p1)">10–12</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="day-row"><div class="day-label"><div class="day-name">SEX</div><div class="dtype dt-iso">Ombro + Core</div></div>
+        <div class="day-content"><div class="day-focus">Deltoides + Abdômen</div>
+          <div class="exlist">
+            <div class="ex"><span class="ex-n">Desenvolvimento Militar</span><span class="ex-s">4 séries</span><span class="ex-r" style="color:var(--p2)">6–8</span></div>
+            <div class="ex"><span class="ex-n">Elevação Lateral</span><span class="ex-s">4 séries</span><span class="ex-r" style="color:var(--p1)">12–15</span></div>
+            <div class="ex"><span class="ex-n">Pássaro / Posterior</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p1)">12–15</span></div>
+            <div class="ex"><span class="ex-n">Prancha Lateral</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p1)">30–40s/l</span></div>
+            <div class="ex"><span class="ex-n">Abdominal com Rotação</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p1)">15–20</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="day-row"><div class="day-label"><div class="day-name">SAB</div><div class="dtype dt-card">LISS</div></div><div class="rest-row">🚶 Caminhada 45 min · Leve · Alongamento opcional</div></div>
+      <div class="day-row"><div class="day-label"><div class="day-name">DOM</div><div class="dtype dt-rest">Descanso</div></div><div class="rest-row">😴 Descanso total — fase mais intensa, domingo é inegociável</div></div>
+    </div>
+  </div>
+
+  <!-- FASE 4 TREINO -->
+  <div class="pcontent" id="train-3">
+    <div class="phase-hdr" style="background:rgba(200,109,215,.04)">
+      <div class="pbadge" style="background:rgba(200,109,215,.15);color:var(--p4)">Out → Nov · ~6 semanas</div>
+      <div><h3 style="color:var(--p4)">Déficit Moderado</h3><p>4x musculação · 2x LISS · 1x HIIT · Treinos curtos e pesados · 5–10 reps</p></div>
+    </div>
+    <div class="week-grid">
+      <div class="day-row"><div class="day-label"><div class="day-name">SEG</div><div class="dtype dt-comp">Força A</div></div>
+        <div class="day-content"><div class="day-focus">Peito + Costas Push/Pull <span>· curto e pesado</span></div>
+          <div class="exlist">
+            <div class="ex"><span class="ex-n">Supino Reto com Barra</span><span class="ex-s">4 séries</span><span class="ex-r" style="color:var(--p2)">5–6</span></div>
+            <div class="ex"><span class="ex-n">Remada Curvada com Barra</span><span class="ex-s">4 séries</span><span class="ex-r" style="color:var(--p2)">5–6</span></div>
+            <div class="ex"><span class="ex-n">Supino Inclinado Halteres</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p2)">8</span></div>
+            <div class="ex"><span class="ex-n">Puxada Frontal</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p2)">8</span></div>
+            <div class="ex"><span class="ex-n">Tríceps + Rosca Direta</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p1)">10–12</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="day-row"><div class="day-label"><div class="day-name">TER</div><div class="dtype dt-comp">Pernas</div></div>
+        <div class="day-content"><div class="day-focus">Quadríceps + Posterior <span>· manter força</span></div>
+          <div class="exlist">
+            <div class="ex"><span class="ex-n">Agachamento Livre</span><span class="ex-s">4 séries</span><span class="ex-r" style="color:var(--p2)">5–6</span></div>
+            <div class="ex"><span class="ex-n">Terra Romeno</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p2)">8</span></div>
+            <div class="ex"><span class="ex-n">Leg Press 45°</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p2)">10</span></div>
+            <div class="ex"><span class="ex-n">Cadeira Extensora</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p1)">12</span></div>
+            <div class="ex"><span class="ex-n">Panturrilha</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p1)">15–20</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="day-row"><div class="day-label"><div class="day-name">QUA</div><div class="dtype dt-card">LISS</div></div><div class="rest-row">🚶 Caminhada 40–45 min · Recuperação ativa</div></div>
+      <div class="day-row"><div class="day-label"><div class="day-name">QUI</div><div class="dtype dt-comp">Força B</div></div>
+        <div class="day-content"><div class="day-focus">Ombro + Braços <span>· intensidade alta</span></div>
+          <div class="exlist">
+            <div class="ex"><span class="ex-n">Desenvolvimento Militar</span><span class="ex-s">4 séries</span><span class="ex-r" style="color:var(--p2)">5–6</span></div>
+            <div class="ex"><span class="ex-n">Elevação Lateral</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p1)">12–15</span></div>
+            <div class="ex"><span class="ex-n">Rosca Direta com Barra</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p1)">8–10</span></div>
+            <div class="ex"><span class="ex-n">Tríceps Testa EZ</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p1)">8–10</span></div>
+            <div class="ex"><span class="ex-n">Prancha + Abdominal</span><span class="ex-s">3 séries</span><span class="ex-r" style="color:var(--p1)">40s/15</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="day-row"><div class="day-label"><div class="day-name">SEX</div><div class="dtype dt-hiit">HIIT</div></div><div class="rest-row">🔥 <strong style="color:var(--p3)">HIIT 20 min</strong> · 30s sprint / 90s recuperação · 8–10 ciclos · Sem musculação</div></div>
+      <div class="day-row"><div class="day-label"><div class="day-name">SAB</div><div class="dtype dt-card">LISS</div></div><div class="rest-row">🚴 Caminhada leve 40 min ou mobilidade</div></div>
+      <div class="day-row"><div class="day-label"><div class="day-name">DOM</div><div class="dtype dt-rest">Descanso</div></div><div class="rest-row">😴 Descanso total · Cada sessão de descanso é parte do resultado</div></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════
+     SEÇÃO: COACH NOTES
+═══════════════════════════════════════ -->
+<div class="section" id="sec-coach">
+
+  <div class="hero-card">
+    <div class="hero-eyebrow">Resumo Executivo do Protocolo</div>
+    <div class="hero-title">Coach <span>Notes</span></div>
+    <div class="hero-sub">O que você precisa saber sem precisar reler a conversa inteira</div>
+  </div>
+
+  <div class="sec-title">Sua situação atual</div>
+  <table class="prog-table">
+    <tr><th>Métrica</th><th>Janeiro</th><th>Hoje</th><th>Meta Novembro</th></tr>
+    <tr><td>Peso</td><td>117 kg</td><td>93 kg</td><td>83–86 kg</td></tr>
+    <tr><td>BF%</td><td>35%</td><td>28%</td><td>18–20%</td></tr>
+    <tr><td>Gordura</td><td>~41 kg</td><td>~26 kg</td><td>~17 kg</td></tr>
+    <tr class="highlight"><td>Massa magra</td><td>~76 kg</td><td>~67 kg</td><td>~70 kg ← recuperar</td></tr>
+  </table>
+  <div class="alert alert-red" style="margin-top:12px">⚠️ <span>Você perdeu <strong>9 kg de massa magra</strong> desde janeiro — isso é o maior problema. O protocolo foi montado para recuperar essa massa enquanto perde gordura.</span></div>
+
+  <div class="sec-title">Regras inegociáveis</div>
+
+  <div class="coach-card">
+    <div class="coach-hdr"><span style="font-size:20px">🥩</span><h4>Proteína é sagrada</h4></div>
+    <div class="coach-body">
+      <div class="coach-item"><span class="ci-icon">⚡</span><div><strong>Mínimo 200g de proteína por dia — sempre</strong>A retatrutida vai matar sua fome. Não importa: force as refeições proteicas mesmo sem apetite. Cada grama de proteína que você pula vira músculo perdido.</div></div>
+      <div class="coach-item"><span class="ci-icon">🥚</span><div><strong>Prioridade na ordem das refeições</strong>Sempre coma a proteína primeiro. Frango, ovos, carne — depois o arroz e o resto. Se não conseguir terminar a refeição, a proteína já entrou.</div></div>
+    </div>
+  </div>
+
+  <div class="coach-card">
+    <div class="coach-hdr"><span style="font-size:20px">📊</span><h4>Sinais de alerta — aja imediatamente</h4></div>
+    <div class="coach-body">
+      <div class="coach-item"><span class="ci-icon">🔴</span><div><strong>Força caindo mais de 10% em 2 semanas</strong>Sinal de catabolismo ativo. Suba 150 kcal em carboidratos imediatamente. Não espere.</div></div>
+      <div class="coach-item"><span class="ci-icon">🟡</span><div><strong>Sem progressão de carga por 3+ semanas</strong>Revise a dieta — provavelmente está em déficit agressivo demais. Suba 100 kcal.</div></div>
+      <div class="coach-item"><span class="ci-icon">🟠</span><div><strong>Fadiga extrema no trabalho + treino</strong>Semana pesada na fábrica conta como treino. Reduza uma sessão de musculação e descanse.</div></div>
+    </div>
+  </div>
+
+  <div class="coach-card">
+    <div class="coach-hdr"><span style="font-size:20px">😴</span><h4>Sono — o suplemento mais barato</h4></div>
+    <div class="coach-body">
+      <div class="coach-item"><span class="ci-icon">💤</span><div><strong>7–8h por noite é parte do protocolo</strong>Com déficit + trabalho braçal + treino + peptídeos, o sono é onde tudo acontece. Menos de 6h = cortisol alto = gordura retida = músculo perdido.</div></div>
+      <div class="coach-item"><span class="ci-icon">🌙</span><div><strong>Magnésio + Ashwagandha antes de dormir</strong>Essa combinação melhora a qualidade do sono, reduz cortisol noturno e potencializa o pico de GH estimulado pelo CJC/Ipamorelin.</div></div>
+    </div>
+  </div>
+
+  <div class="coach-card">
+    <div class="coach-hdr"><span style="font-size:20px">💧</span><h4>Hidratação</h4></div>
+    <div class="coach-body">
+      <div class="coach-item"><span class="ci-icon">💧</span><div><strong>Mínimo 3,5L de água por dia</strong>A retatrutida aumenta o risco de desidratação. Trabalho braçal em fábrica piora isso. Tenha sempre uma garrafa na mão — se a urina não estiver clara, você está desidratado.</div></div>
+    </div>
+  </div>
+
+  <div class="sec-title">Cronograma de Fases</div>
+  <table class="prog-table">
+    <tr><th>Período</th><th>Fase</th><th>Kcal</th><th>BF Esperado</th></tr>
+    <tr><td>Jul sem 1-2</td><td>🟢 Diet Break</td><td>2.850</td><td>~27–28%</td></tr>
+    <tr><td>Jul sem 3-4 → Ago</td><td>🔵 Déficit Retomado</td><td>2.400</td><td>~25–26%</td></tr>
+    <tr><td>Setembro</td><td>🟠 Déficit + Refeed</td><td>2.350 / 2.800</td><td>~23–24%</td></tr>
+    <tr><td>Out → Nov</td><td>🟣 Déficit Moderado</td><td>2.200</td><td>~20–21%</td></tr>
+    <tr class="highlight"><td>Novembro</td><td>🏆 Meta</td><td>~2.700 manutenção</td><td>18–20% ✅</td></tr>
+  </table>
+
+  <div class="sec-title">Monitoramento mensal</div>
+  <div class="coach-card">
+    <div class="coach-body">
+      <div class="coach-item"><span class="ci-icon">📅</span><div><strong>Bioimpedância ou DEXA a cada 30 dias</strong>Sem medição, você está voando às cegas. O peso na balança mente — o que importa é a composição corporal.</div></div>
+      <div class="coach-item"><span class="ci-icon">📸</span><div><strong>Foto comparativa mensal — mesmo horário, mesma luz</strong>Progresso visual é motivação real. Tire sempre pela manhã em jejum.</div></div>
+      <div class="coach-item"><span class="ci-icon">💪</span><div><strong>Registre sua carga nos exercícios principais</strong>Agachamento, supino, terra, desenvolvimento. Se a carga está subindo, a massa está sendo preservada.</div></div>
+    </div>
+  </div>
+
+  <div class="alert alert-green">✅ <span><strong>Você já perdeu 24 kg desde janeiro.</strong> A base está feita. Agora é questão de executar o protocolo, monitorar os sinais e ajustar quando necessário. 18–20% BF até novembro é totalmente alcançável.</span></div>
+
+</div>
+
+<script>
+  const secColors = {alimentar:'var(--p1)',suplementos:'var(--p4)',treino:'var(--p2)',coach:'var(--p3)'};
+  function setSection(id){
+    document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+    document.getElementById('sec-'+id).classList.add('active');
+    const tabs=document.querySelectorAll('.nav-tab');
+    const map=['alimentar','suplementos','treino','coach'];
+    tabs[map.indexOf(id)].classList.add('active');
+  }
+
+  const phaseColors=['var(--p1)','var(--p2)','var(--p3)','var(--p4)'];
+  const phaseBgs=['rgba(62,207,142,.1)','rgba(79,142,247,.1)','rgba(247,163,79,.1)','rgba(200,109,215,.1)'];
+
+  function setPhase(group,n){
+    document.querySelectorAll('#'+group+'-tabs .ptab').forEach((t,i)=>{
+      const on=i===n;
+      t.style.borderColor=on?phaseColors[i]:'transparent';
+      t.style.color=on?'#fff':'';
+      t.style.background=on?phaseBgs[i]:'';
+    });
+    document.querySelectorAll('.pcontent[id^="'+group+'-"]').forEach((c,i)=>{
+      c.classList.toggle('active',i===n);
+    });
+  }
+</script>
+</body>
+</html>
